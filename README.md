@@ -122,7 +122,8 @@ Each release carries two files:
 4. The speaker joins the network. Open `http://brimbelle-XXXX.local/` to
    set a password for the page, add web radios, name the speaker and set the
    MQTT broker.
-5. In Music Assistant, the speaker appears as a Sendspin player.
+5. In Music Assistant (2.11 or newer), the speaker appears as a Sendspin
+   player.
 
 ### Reading the hotspot password
 
@@ -155,7 +156,7 @@ With ESP-IDF 6.1 or later:
 
 The dependencies are fetched by the IDF component manager
 (main/idf_component.yml, versions locked in dependencies.lock). The Sendspin
-library is pinned and patched at build time (patches/).
+library is pinned to an exact version.
 
 Host tests, plain C with no ESP-IDF: `test/host/run.sh`.
 

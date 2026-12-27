@@ -21,10 +21,13 @@ dependencies:
     version: "^1.15.1"
 
   # Sendspin player protocol. Highest-risk dependency: pre-1.0 and tracks the
-  # Music Assistant protocol. Pinned to an exact version on purpose; the root
-  # CMakeLists.txt applies patches/sendspin-cpp-0.8.0-esp-httpd-stack.patch.
+  # Music Assistant protocol. Pinned to an exact version on purpose.
+  # 0.10.0 (2026-12-27): encrypted protocol, needs Music Assistant >= 2.11.
+  # Its own dependencies (micro-flac, micro-opus, esp_websocket_client,
+  # noise-c and its libsodium, arduinojson) are resolved by the solver and
+  # frozen in dependencies.lock.
   sendspin/sendspin-cpp:
-    version: "==0.8.0"
+    version: "==0.10.0"
 
   # MQTT client for the Home Assistant button entity (ESP-IDF 6 moved esp-mqtt
   # out of the tree).

@@ -48,6 +48,12 @@ void source_sendspin_progress(uint32_t *pos_ms, uint32_t *dur_ms);
 // its next loop, so it is safe to call from the UI task.
 void source_sendspin_command(sendspin_cmd_t cmd);
 
+// Queue a change of the group volume by delta points: Music Assistant spreads
+// it over every player of the group (this one alone when it is not grouped).
+// Returns false when the server offers no group volume (not connected): the
+// caller then changes the local volume itself.
+bool source_sendspin_volume_step(int delta);
+
 // Queue an absolute seek of the Music Assistant session (same task hand-off as
 // the transport commands). Ignored when the server does not offer seek.
 void source_sendspin_seek(uint32_t position_ms);

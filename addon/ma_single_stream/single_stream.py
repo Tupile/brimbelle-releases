@@ -10,6 +10,9 @@ playing instead.
 
 Players grouped here are ungrouped again once the stream they joined stops.
 
+Players listed in stop_only_player_ids (the children's players) are stopped
+like the others but never grouped: they get an offer to join from elsewhere.
+
 Music Assistant refuses to group a player that still plays and has followers
 of its own, and only logs a warning. So the group is checked on the next
 polls and asked again for a few seconds, once the player has stopped.
@@ -17,7 +20,9 @@ polls and asked again for a few seconds, once the player has stopped.
 A click on the knob while the Brimbelle follows another player takes only the
 Brimbelle out of the group. The click itself pauses or resumes the whole
 group (that is what the speaker sends), so the queue of the group is put back
-in the state it had before the click.
+in the state it had before the click. When the leader is listed in
+peer_player_ids (the other Brimbelles), the Brimbelle stays in the group and
+the click keeps its effect on the whole group.
 
 Settings come from /data/options.json (the add-on options). The knob click is
 read from the Home Assistant event entity of the speaker.
@@ -52,13 +57,16 @@ class Arbiter:
     ("ungroup", player_id), ("play", queue_id), ("pause", queue_id).
     """
 
-    def __init__(self, brimbelle_id, button_window=15.0, idle_grace=5.0, cooldown=5.0, restore_window=3.0, regroup_window=10.0):
+    def __init__(self, brimbelle_id, button_window=15.0, idle_grace=5.0, cooldown=5.0, restore_window=3.0, regroup_window=10.0,
+                 stop_only=(), peers=()):
         self.brimbelle_id = brimbelle_id
         self.button_window = button_window
         self.idle_grace = idle_grace
         self.cooldown = cooldown
         self.restore_window = restore_window
         self.regroup_window = regroup_window
+        self.stop_only = set(stop_only)  # players stopped but never grouped
+        self.peers = set(peers)          # leaders the Brimbelle does not leave on a click
         self.button_at = None   # time of the last knob click
         self.clicked = False    # a click not looked at yet
         self.history = []       # (time, {queue_id: state}) of the last seconds
@@ -78,7 +86,7 @@ class Arbiter:
         if self.clicked:
             self.clicked = False
             leader = (players.get(self.brimbelle_id) or {}).get("synced_to")
-            if leader:
+            if leader and leader not in self.peers:
                 actions.append(("ungroup", self.brimbelle_id))
                 self.joined.pop(self.brimbelle_id, None)
                 # The state from a few seconds ago: the click may already show.
@@ -120,6 +128,10 @@ class Arbiter:
                 actions.append(("stop", loser))
                 members = (players.get(loser) or {}).get("group_members") or []
                 movers = [loser] + [m for m in members if m != loser]
+                # A stop-only follower would stay synced to its leader and be
+                # carried to the winner with it: take it out first.
+                actions += [("ungroup", m) for m in movers[1:] if m in self.stop_only]
+                movers = [m for m in movers if m not in self.stop_only]
                 movers = [m for m in movers if winner in ((players.get(m) or {}).get("can_group_with") or [])]
                 if movers:
                     actions.append(("group", winner, movers))
@@ -157,7 +169,9 @@ def main():
     ha_url = os.environ.get("HA_URL", "http://supervisor/core/api") + "/states/" + opt["button_entity"]
     ha_token = os.environ.get("SUPERVISOR_TOKEN", "")
     dry_run = opt.get("dry_run", False)
-    arbiter = Arbiter(opt["brimbelle_player_id"], button_window=opt.get("button_window", 15))
+    arbiter = Arbiter(opt["brimbelle_player_id"], button_window=opt.get("button_window", 15),
+                      stop_only=opt.get("stop_only_player_ids") or [],
+                      peers=opt.get("peer_player_ids") or [])
 
     def ma(command, **args):
         return call_json(ma_url, opt["ma_token"], {"command": command, "args": args})

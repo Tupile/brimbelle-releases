@@ -1,5 +1,5 @@
 name: Music Assistant single stream
-version: "0.1.2"
+version: "0.1.4"
 slug: ma_single_stream
 description: Keeps a single YouTube Music stream in Music Assistant by grouping the players that would start a second one
 url: https://github.com/Tupile/brimbelle-releases
@@ -16,6 +16,8 @@ options:
   brimbelle_player_id: ""
   button_entity: event.brimbelle_xxxx_button
   button_window: 15
+  stop_only_player_ids: []
+  peer_player_ids: []
   dry_run: true
 schema:
   ma_url: str
@@ -23,4 +25,8 @@ schema:
   brimbelle_player_id: str
   button_entity: str
   button_window: int
+  stop_only_player_ids:
+    - str
+  peer_player_ids:
+    - str
   dry_run: bool

@@ -194,6 +194,71 @@ class Rules(unittest.TestCase):
         self.q[BRIM] = queue("paused")
         self.assertEqual(self.run_at(2), [])
 
+    # Players listed as "stop only" (the children's players): stopped, never
+    # grouped to the winner.
+    def test_stop_only_loser_is_not_grouped(self):
+        self.a = Arbiter(BRIM, stop_only=[SDJ])
+        self.q[SDJ] = queue("playing")
+        self.run_at(0)
+        self.q[PHONE] = queue("playing")
+        self.assertEqual(self.run_at(10), [("stop", SDJ)])
+        # No regroup attempt, no later ungroup.
+        self.q[SDJ] = queue("idle")
+        self.assertEqual(self.run_at(11), [])
+        self.q[PHONE] = queue("idle")
+        self.assertEqual(self.run_at(30), [])
+
+    def test_stop_only_follower_leaves_before_the_group(self):
+        self.a = Arbiter(BRIM, stop_only=[SDJ])
+        self.q[SALON] = queue("playing")
+        pl = players(salon={"group_members": [SALON, SDJ]}, sdj={"synced_to": SALON})
+        self.run_at(0, pl)
+        self.q[PHONE] = queue("playing")
+        self.assertEqual(self.run_at(10, pl),
+                         [("stop", SALON), ("ungroup", SDJ), ("group", PHONE, [SALON])])
+
+    def test_stop_only_leader_keeps_its_followers_moving(self):
+        self.a = Arbiter(BRIM, stop_only=[SDJ])
+        self.q[SDJ] = queue("playing")
+        pl = players(sdj={"group_members": [SDJ, SALON]}, salon={"synced_to": SDJ})
+        self.run_at(0, pl)
+        self.q[PHONE] = queue("playing")
+        self.assertEqual(self.run_at(10, pl), [("stop", SDJ), ("group", PHONE, [SALON])])
+
+    def test_stop_only_winner_gets_the_others(self):
+        self.a = Arbiter(BRIM, stop_only=[SDJ])
+        self.q[SALON] = queue("playing")
+        self.run_at(0)
+        self.q[SDJ] = queue("playing")
+        self.assertEqual(self.run_at(10), [("stop", SALON), ("group", SDJ, [SALON])])
+
+    def test_empty_stop_only_list_changes_nothing(self):
+        self.a = Arbiter(BRIM, stop_only=[])
+        self.q[SALON] = queue("playing")
+        pl = players(salon={"group_members": [SALON, SDJ]})
+        self.run_at(0, pl)
+        self.q[PHONE] = queue("playing")
+        self.assertEqual(self.run_at(10, pl), [("stop", SALON), ("group", PHONE, [SALON, SDJ])])
+
+    # The leader is another Brimbelle: the click acts on the group, nobody leaves.
+    def test_click_while_following_a_peer_stays_grouped(self):
+        self.a = Arbiter(BRIM, peers=[SALON])
+        self.q[SALON] = queue("playing")
+        pl = players(salon={"group_members": [SALON, BRIM]}, brim={"synced_to": SALON})
+        self.run_at(0, pl)
+        self.a.button(1)
+        self.q[SALON] = queue("paused")
+        self.assertEqual(self.run_at(1, pl), [])
+        self.assertEqual(self.run_at(2, pl), [])
+
+    def test_click_while_following_another_player_still_leaves(self):
+        self.a = Arbiter(BRIM, peers=[SALON])
+        self.q[PHONE] = queue("playing")
+        pl = players(phone={"group_members": [PHONE, BRIM]}, brim={"synced_to": PHONE})
+        self.run_at(0, pl)
+        self.a.button(1)
+        self.assertEqual(self.run_at(1, pl)[0], ("ungroup", BRIM))
+
 
 if __name__ == "__main__":
     unittest.main()

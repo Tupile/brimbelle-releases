@@ -6,8 +6,15 @@ dependencies:
       registry_url: https://components.espressif.com
       type: service
     version: 7.4.3
+  esphome/libsodium:
+    component_hash: 39bee6f58d2d7fb8f2d30e04133afe60d0b642792196d36cde3a6dd07738fb08
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 1.10021.12
   esphome/micro-flac:
-    component_hash: a06a472806f8bd7c77bf0329119806bdabfa0101686971f3553b8d90b1002444
+    component_hash: 309a953d416fe61283b9c60c3f40d1ce0a5219e722d6535bad6c1a0ec051fb1b
     dependencies:
     - name: idf
       require: private
@@ -15,9 +22,9 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 0.3.0
+    version: 0.5.2
   esphome/micro-opus:
-    component_hash: c4cec51b6e45b9b660bf8725a10c65f46485ff8b37ff664e4da3fd738301c71e
+    component_hash: 59b740b434b125070f212a05bafd7cdad48f4168c8c1e313e3d9451fa44abd68
     dependencies:
     - name: idf
       require: private
@@ -25,7 +32,18 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 0.4.1
+    version: 0.6.2
+  esphome/noise-c:
+    component_hash: 718ad0275bb463b59dfa145eb098fef1ec5118fe0d7a3dbbd6cae101626a9194
+    dependencies:
+    - name: esphome/libsodium
+      registry_url: https://components.espressif.com
+      require: private
+      version: 1.10021.12
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 0.1.32
   espressif/cjson:
     component_hash: e788323270d90738662d66fffa910bfe1fba019bba087f01557e70c40485b469
     dependencies:
@@ -47,7 +65,7 @@ dependencies:
       type: service
     version: 2.6.2
   espressif/esp_websocket_client:
-    component_hash: dc00233af846f3a744ada283a300e0d586040aadc3ee67361645ecdce4523672
+    component_hash: 5a1afd42ebf82269a50245fcc163c69e1b71b3c9d920836d8ddcc47cbadac398
     dependencies:
     - name: idf
       require: private
@@ -55,7 +73,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 1.8.0
+    version: 1.9.0
   espressif/mdns:
     component_hash: 2fa43caa78cc170842255bc7bf71f306bc815cae12e9496bfb12372423019ac7
     dependencies:
@@ -91,7 +109,7 @@ dependencies:
       type: service
     version: 1.23.1
   sendspin/sendspin-cpp:
-    component_hash: 3ec929055a8953390c29649d9b3a0a47b60fb6d0a858bd5d6a12e78cfd8c4bb5
+    component_hash: ee8e3459390c3c8fcf46eb561abd092ed8a8b0d3d716dad43c2ebdf7032626fb
     dependencies:
     - name: bblanchon/arduinojson
       registry_url: https://components.espressif.com
@@ -101,25 +119,29 @@ dependencies:
       registry_url: https://components.espressif.com
       require: private
       rules:
-      - if: $CONFIG{SENDSPIN_ENABLE_PLAYER} == True
-      version: '>=0.1.1'
+      - if: $CONFIG{SENDSPIN_ENABLE_PLAYER} == True || $CONFIG{SENDSPIN_ENABLE_SOURCE} == True
+      version: '>=0.3.1'
     - name: esphome/micro-opus
       registry_url: https://components.espressif.com
       require: private
       rules:
-      - if: $CONFIG{SENDSPIN_ENABLE_PLAYER} == True
+      - if: ($CONFIG{SENDSPIN_ENABLE_PLAYER} == True || $CONFIG{SENDSPIN_ENABLE_SOURCE} == True) && $CONFIG{SENDSPIN_ENABLE_OPUS} == True
       version: '>=0.3.5'
+    - name: esphome/noise-c
+      registry_url: https://components.espressif.com
+      require: private
+      version: '>=0.1.13'
     - name: espressif/esp_websocket_client
       registry_url: https://components.espressif.com
       require: private
-      version: '>=1.0.0'
+      version: '>=1.6.1'
     - name: idf
       require: private
-      version: '>=5.5'
+      version: '>=5.5.2'
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.8.0
+    version: 0.10.0
 direct_dependencies:
 - espressif/cjson
 - espressif/esp_audio_codec
@@ -128,6 +150,6 @@ direct_dependencies:
 - idf
 - joltwallet/littlefs
 - sendspin/sendspin-cpp
-manifest_hash: 2dc5550175574c4964526f7846006af083b6a225e15f773ac841d2669abec506
+manifest_hash: 79ec0136839e48995c1aa1c82beddb5543f582557a7e94d897052881188cc886
 target: esp32s3
 version: 3.0.0

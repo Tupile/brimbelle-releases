@@ -96,7 +96,10 @@ static void encoder_task(void *arg)
         if (pcnt_unit_get_count(s_unit, &cur) == ESP_OK) {
             int detents = enc_detents(&residue, enc_delta(prev, cur, ENC_COUNT_LIMIT));
             prev = cur;
-            if (detents) audio_set_volume(audio_get_volume() + detents * ENC_VOLUME_STEP);
+            // Through Music Assistant when it is there, so the whole group
+            // follows; on the speaker alone otherwise.
+            if (detents && !source_sendspin_volume_step(detents * ENC_VOLUME_STEP))
+                audio_set_volume(audio_get_volume() + detents * ENC_VOLUME_STEP);
         }
 
         bool pressed = gpio_get_level(BOARD_ENC_SW_GPIO) == 0;  // switch to GND, active low

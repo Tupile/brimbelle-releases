@@ -60,3 +60,8 @@ CONFIG_ESP_COREDUMP_STACK_SIZE=1792
 
 # Radio hosts behind Google Trust Services need cross-signed verify.
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y
+
+# The main task runs the Sendspin start(): on the first boot the library makes
+# its key pair and writes it to NVS there, which needs about 4 KB of stack.
+# The stack is freed when app_main returns.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192

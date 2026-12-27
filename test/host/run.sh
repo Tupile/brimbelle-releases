@@ -89,3 +89,6 @@ gcc -std=c11 -Wall -Wextra -g \
 
 echo "=== running ==="
 "$OUT/test_enc_logic"
+
+echo "=== running sendspin port checks ==="
+python3 test_sendspin_api.py
